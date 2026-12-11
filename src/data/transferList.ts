@@ -149,8 +149,11 @@ export function compareEntries(
       e.unofficial.length === 0
         ? Number.POSITIVE_INFINITY
         : Math.min(...e.unofficial.map((u) => u.walkMinutes))
-    const diff = minWalk(a) - minWalk(b)
-    if (diff !== 0) return diff
+    // 差を取ると、どちらも非公式なし（Infinity - Infinity）で NaN になり、
+    // 駅名での比べ直しに進まないため、大小で比べる
+    const wa = minWalk(a)
+    const wb = minWalk(b)
+    if (wa !== wb) return wa < wb ? -1 : 1
   }
   return a.stationName.localeCompare(b.stationName, 'ja')
 }
