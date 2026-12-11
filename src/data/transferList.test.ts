@@ -105,6 +105,16 @@ describe('compareEntries', () => {
     expect(sorted.map((e) => e.stationName)).toEqual(['B', 'A', 'C'])
   })
 
+  it('walk: 非公式乗換なし同士も駅名順（NaN を返さない）', () => {
+    expect(compareEntries(entry('渋谷'), entry('新宿'), 'walk')).toBeLessThan(0)
+    expect(compareEntries(entry('新宿'), entry('渋谷'), 'walk')).toBeGreaterThan(0)
+    // 入力の順によらず駅名順になる
+    const sorted = [entry('新宿'), entry('渋谷'), entry('池袋', [3])].sort((x, y) =>
+      compareEntries(x, y, 'walk'),
+    )
+    expect(sorted.map((e) => e.stationName)).toEqual(['池袋', '渋谷', '新宿'])
+  })
+
   it('walk: 最小徒歩時間が同じなら駅名順', () => {
     const a = entry('新宿', [5])
     const b = entry('渋谷', [5])
