@@ -41,10 +41,27 @@ describe('buildTransferList', () => {
     expect(lineNames).toContain('都営新宿線')
   })
 
-  it('単一路線かつ非公式乗換のない駅は除外される（代官山）', () => {
-    // 代官山は東急東横線のみ(公式1)で、transfer の from でもない
-    const daikanyama = entries.find((e) => e.stationName === '代官山')
-    expect(daikanyama).toBeUndefined()
+  it('単一路線かつ非公式乗換のない駅は除外される（祐天寺）', () => {
+    // 祐天寺は東急東横線のみ(公式1)で、徒歩連絡にも出てこない
+    const yutenji = entries.find((e) => e.stationName === '祐天寺')
+    expect(yutenji).toBeUndefined()
+  })
+
+  it('徒歩連絡は双方向: 徒歩先の駅のエントリにも元の駅が載る', () => {
+    // 代官山は東急東横線のみ(公式1)だが、恵比寿からの徒歩連絡の徒歩先なので載る
+    const daikanyama = entries.find((e) => e.stationName === '代官山')!
+    expect(daikanyama.unofficial.map((u) => u.toStationName)).toContain('恵比寿')
+    const s3 = entries.find((e) => e.stationName === '新宿三丁目')!
+    expect(s3.unofficial.map((u) => u.toStationName)).toContain('新宿')
+    for (const t of allTransfers) {
+      const from = stationsById.get(t.fromStationId)!
+      const to = stationsById.get(t.toStationId)!
+      const fromEntry = entries.find((e) => e.stationName === from.name)!
+      const toEntry = entries.find((e) => e.stationName === to.name)!
+      expect(fromEntry.unofficial.some((u) => u.toStationId === to.id)).toBe(true)
+      // 同名駅どうしは同じエントリなので、戻りは載せない（同じ行が 2 回出ないように）
+      expect(toEntry.unofficial.some((u) => u.toStationId === from.id)).toBe(from.name !== to.name)
+    }
   })
 
   it('駅名でソートされている', () => {
