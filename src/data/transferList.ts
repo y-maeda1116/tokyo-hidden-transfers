@@ -35,7 +35,8 @@ export interface TransferEntry {
 /**
  * lines / transfers / stationsById から駅名インデックスの乗換リストを生成する。
  * - 公式乗換: 同名駅（駅名完全一致）に乗り入れる路線を集約（lineId 重複除外）。
- * - 非公式乗換: 各駅 id が from となる transfer を集め、to 駅名・toStationId・路線一覧を付与。
+ * - 非公式乗換: 各駅に接する transfer を集める（徒歩連絡は双方向なので from 側・to 側の両方。
+ *   同名駅どうしは同じエントリになるため from 側だけ）。相手の駅名・stationId・路線一覧を付与。
  * - 絞り込み: 公式2路線以上 OR 非公式1件以上 の駅のみ（乗換のない駅は除外）。
  * - ソート: 駅名のコードポイント順（漢字の完全な五十音順は保証しない）。
  *
@@ -68,24 +69,32 @@ export function buildTransferList(
     }
   }
 
-  // fromStationId → UnofficialTransfer[]
-  const unofficialByFromId = new Map<string, UnofficialTransfer[]>()
-  for (const transfer of transfers) {
-    const to = stationsById.get(transfer.toStationId)
-    if (!to) {
-      // transfers の参照は src/data/index.ts 起動時の zod 検証で保証済みだが防御的にskip
-      continue
-    }
-    const toLines = resolveOfficialLines(to, linesByName, lineById)
+  // 駅 id → UnofficialTransfer[]。徒歩連絡は双方向（地図でも 2 駅を結ぶ線として描く）なので、
+  // from 側には to 駅を、to 側には from 駅を徒歩先として載せる。
+  // ただし同名駅どうし（同じエントリにまとまる）は、同じ行が 2 回出ないよう from 側だけに載せる。
+  const unofficialByStationId = new Map<string, UnofficialTransfer[]>()
+  const addUnofficial = (stationId: string, other: Station, transfer: Transfer) => {
     const unofficial: UnofficialTransfer = {
-      toStationName: to.name,
-      toStationId: to.id,
-      toLines,
+      toStationName: other.name,
+      toStationId: other.id,
+      toLines: resolveOfficialLines(other, linesByName, lineById),
       walkMinutes: transfer.walkMinutes,
       note: transfer.note,
     }
-    const prevTransfers = unofficialByFromId.get(transfer.fromStationId) ?? []
-    unofficialByFromId.set(transfer.fromStationId, [...prevTransfers, unofficial])
+    const prevTransfers = unofficialByStationId.get(stationId) ?? []
+    unofficialByStationId.set(stationId, [...prevTransfers, unofficial])
+  }
+  for (const transfer of transfers) {
+    const from = stationsById.get(transfer.fromStationId)
+    const to = stationsById.get(transfer.toStationId)
+    if (!from || !to) {
+      // transfers の参照は src/data/index.ts 起動時の zod 検証で保証済みだが防御的にskip
+      continue
+    }
+    addUnofficial(from.id, to, transfer)
+    if (from.name !== to.name) {
+      addUnofficial(to.id, from, transfer)
+    }
   }
 
   // 駅名ごとにエントリ生成（絞り込み付き）
@@ -94,7 +103,7 @@ export function buildTransferList(
     const officialLines = linesByName.get(name) ?? []
     const unofficial: UnofficialTransfer[] = []
     for (const station of stations) {
-      const us = unofficialByFromId.get(station.id)
+      const us = unofficialByStationId.get(station.id)
       if (us) unofficial.push(...us)
     }
     if (officialLines.length >= 2 || unofficial.length >= 1) {
