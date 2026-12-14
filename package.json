@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "build:bus": "tsx scripts/build-bus-geojson.ts",
-    "build:rail-coords": "tsx scripts/build-rail-coords.ts"
+    "build:rail-coords": "tsx scripts/build-rail-coords.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "maplibre-gl": "^6.21.0",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.0",
     "@types/geojson": "^7946.0.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
