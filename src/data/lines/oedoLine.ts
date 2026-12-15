@@ -1,4 +1,5 @@
 import type { Line } from '../../domain/types.ts'
+import { oedoTrack } from '../tracks/oedoTrack.ts'
 
 // 都営大江戸線 全38駅（E01新宿西口→都庁前基点の6の字運転→E38光が丘）。座標は WGS84。
 // 座標は OpenStreetMap の route relation (id=3355612, 8019883) の role=stop ノード（停車位置）から取得。
@@ -9,6 +10,8 @@ export const oedoLine: Line = {
   name: '都営大江戸線',
   color: '#b6007a',
   category: 'toei',
+  // 線は実際の線路の形で描く（都庁前→新宿西口の区間を含む「6」の字）
+  track: oedoTrack,
   stations: [
     { id: 'e01', name: '新宿西口', lineId: 'oedo', lon: 139.6991259, lat: 35.6931378 },
     { id: 'e02', name: '東新宿', lineId: 'oedo', lon: 139.7075537, lat: 35.6979513 },

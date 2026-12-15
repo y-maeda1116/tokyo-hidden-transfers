@@ -1,4 +1,5 @@
 import type { Line } from '../../domain/types.ts'
+import { yamanoteTrack } from '../tracks/yamanoteTrack.ts'
 
 // JR東日本 山手線 全30駅（JY01大崎→JY30品川、外回り順・環状運転）。座標は WGS84。
 // 座標は OpenStreetMap の route relation (id=1972920) の role=stop ノード（停車位置）から取得。
@@ -8,7 +9,8 @@ export const yamanoteLine: Line = {
   name: 'JR山手線',
   color: '#9acd32',
   category: 'jr',
-  closed: true, // 環状運転: 品川(JY30)→大崎(JY01) へ戻り線を描画して環を閉じる
+  // 線は実際の線路の形で描く（1 周で閉じている）
+  track: yamanoteTrack,
   stations: [
     { id: 'jy01', name: '大崎', lineId: 'yamanote', lon: 139.728663, lat: 35.6194747 },
     { id: 'jy02', name: '五反田', lineId: 'yamanote', lon: 139.7235645, lat: 35.6262242 },

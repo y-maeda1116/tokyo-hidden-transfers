@@ -36,7 +36,11 @@ export const LineSchema = z.object({
   mode: z.enum(['rail', 'bus', 'tram']).optional(),
   category: LineCategorySchema,
   // 環状路線（山手線など）。true のとき LineString の始点を末尾に追加して線を閉じる。
+  // track があるときは track を優先する。
   closed: z.boolean().optional(),
+  // 実際の線路の形（[lon, lat] の折れ線の配列）。あれば駅を直線で結ぶ代わりにこれで描く。
+  // scripts/build-track-shapes.ts で OSM から生成する（src/data/tracks/）。
+  track: z.array(z.array(z.tuple([z.number(), z.number()])).min(2)).min(1).optional(),
 })
 
 /**

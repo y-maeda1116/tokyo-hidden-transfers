@@ -112,6 +112,8 @@ npm run build:rail-coords -- --line yamanote --write   # 指定路線を正確�
 npm run build:rail-coords -- --validate-metro           # メトロ9路線をドライラン検証
 ```
 
+路線の線は、ふつうは駅と駅を直線で結びます。環状の山手線と、「6」の字の大江戸線だけは、route relation の線路の形（`src/data/tracks/`）で描きます。駅を直線で結ぶと、山手線の品川〜大崎が線路から外れ、大江戸線の都庁前〜新宿西口がつながらないためです。線路の形は `npm run build:track-shapes` で作り直せます（約 3m の誤差で点を間引きます）。
+
 ### 非公式乗換の追加
 
 `src/data/transfers.ts` に乗換オブジェクトを追加します。`fromStationId` / `toStationId` は既存の駅 ID を参照し、`walkMinutes` は 1 以上の整数です。
