@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection } from 'geojson'
+import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import type { Line, Station, Transfer } from '../domain/types.ts'
 import type { LineCategory } from '../domain/schemas.ts'
 import { FeatureCollectionSchema } from '../domain/geojsonSchema.ts'
@@ -24,14 +24,15 @@ export function buildStationPoint(
   }
 }
 
-/** 路線の駅順に LineString Feature を構築する。closed（環状路線）は始点に戻って閉じる。 */
+/**
+ * 路線の Feature を構築する。
+ * track（実際の線路の形）があればそれで描く（1 本なら LineString、複数なら MultiLineString）。
+ * なければ駅順に直線で結び、closed（環状路線）は始点に戻って閉じる。
+ */
 export function buildLineFeature(line: Line): Feature {
-  const base = line.stations.map((s): [number, number] => [s.lon, s.lat])
-  // 環状路線は始点を末尾に追加して線を閉じる（山手線など）
-  const coordinates = line.closed && base.length > 0 ? [...base, base[0]] : base
   return {
     type: 'Feature',
-    geometry: { type: 'LineString', coordinates },
+    geometry: lineGeometry(line),
     properties: {
       kind: 'line',
       id: line.id,
@@ -41,6 +42,18 @@ export function buildLineFeature(line: Line): Feature {
       category: line.category,
     },
   }
+}
+
+function lineGeometry(line: Line): Geometry {
+  if (line.track) {
+    return line.track.length === 1
+      ? { type: 'LineString', coordinates: line.track[0] }
+      : { type: 'MultiLineString', coordinates: line.track }
+  }
+  const base = line.stations.map((s): [number, number] => [s.lon, s.lat])
+  // 環状路線は始点を末尾に追加して線を閉じる
+  const coordinates = line.closed && base.length > 0 ? [...base, base[0]] : base
+  return { type: 'LineString', coordinates }
 }
 
 /**
@@ -85,7 +98,7 @@ function toCollection(features: Feature[]): FeatureCollection {
   return fc
 }
 
-/** 全路線の LineString FeatureCollection を生成する。 */
+/** 全路線の LineString / MultiLineString FeatureCollection を生成する。 */
 export function buildLinesCollection(
   lines: readonly Line[],
 ): FeatureCollection {

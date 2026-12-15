@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// GeoJSON サブセット（本アプリが使う Point / LineString のみ）を実行時検証する。
+// GeoJSON サブセット（本アプリが使う Point / LineString / MultiLineString のみ）を実行時検証する。
 const Position = z.tuple([z.number(), z.number()])
 
 const PointGeometry = z.object({
@@ -13,9 +13,15 @@ const LineStringGeometry = z.object({
   coordinates: z.array(Position).min(2),
 })
 
+const MultiLineStringGeometry = z.object({
+  type: z.literal('MultiLineString'),
+  coordinates: z.array(z.array(Position).min(2)).min(1),
+})
+
 const Geometry = z.discriminatedUnion('type', [
   PointGeometry,
   LineStringGeometry,
+  MultiLineStringGeometry,
 ])
 
 const Feature = z.object({

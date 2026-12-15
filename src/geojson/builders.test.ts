@@ -94,6 +94,23 @@ describe('buildLineFeature', () => {
     }
   })
 
+  it('track があれば、駅を結ぶ代わりに線路の形で描く（1 本なら LineString）', () => {
+    const track: [number, number][][] = [[[139.7, 35.6], [139.71, 35.61], [139.72, 35.6]]]
+    const f = buildLineFeature({ ...line, closed: true, track })
+    expect(f.geometry).toEqual({ type: 'LineString', coordinates: track[0] })
+  })
+
+  it('track が複数の折れ線なら MultiLineString にする', () => {
+    const track: [number, number][][] = [
+      [[139.7, 35.6], [139.71, 35.61]],
+      [[139.8, 35.7], [139.81, 35.71]],
+    ]
+    const f = buildLineFeature({ ...line, track })
+    expect(f.geometry).toEqual({ type: 'MultiLineString', coordinates: track })
+    // FeatureCollection の検証（geojsonSchema）も通る
+    expect(() => buildLinesCollection([{ ...line, track }])).not.toThrow()
+  })
+
   it('closed 省略時は線を閉じない', () => {
     const f = buildLineFeature(line)
     if (f.geometry.type === 'LineString') {

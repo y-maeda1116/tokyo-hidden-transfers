@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "build:bus": "tsx scripts/build-bus-geojson.ts",
     "build:rail-coords": "tsx scripts/build-rail-coords.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:track-shapes": "tsx scripts/build-track-shapes.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.21.0",
