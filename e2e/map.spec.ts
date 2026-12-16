@@ -26,6 +26,22 @@ test('地図に路線・駅が描かれる（WebGL）', async ({ page, pageError
   expect(pageErrors).toEqual([])
 })
 
+test('WebGL2 が使えなくてもアプリは落ちず、案内が出て乗換リストを使える', async ({ page, pageErrors }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
+      if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') return null
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest)
+    } as typeof orig
+  })
+  await page.goto('./')
+  await expect(page.getByRole('alert')).toContainText('WebGL2')
+  await expect(page.getByRole('main')).toBeVisible()
+  await page.getByRole('button', { name: '乗換リスト' }).click()
+  await expect(page.getByRole('main')).toBeVisible()
+  expect(pageErrors).toEqual([])
+})
+
 test('駅にホバーすると、駅名と路線名のツールチップが出て、離れると消える', async ({ page }) => {
   await page.goto('./')
   await waitForMap(page)
