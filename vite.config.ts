@@ -9,6 +9,8 @@ export default defineConfig({
   plugins: [react()],
   base: process.env.VITE_BASE ?? '/tokyo-hidden-transfers/',
   build: {
+    // 公開サイトの Lighthouse（valid-source-maps）向けに、大きな JS のソースマップも出力する。
+    sourcemap: true,
     // maplibre-gl は必須依存かつ大きいため、チャンクサイズ警告の閾値を緩和する。
     chunkSizeWarningLimit: 1500,
     rollupOptions: {

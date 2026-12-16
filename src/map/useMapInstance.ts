@@ -19,6 +19,8 @@ export interface MapInstance {
   containerRef: RefObject<HTMLDivElement | null>
   mapRef: RefObject<Map | null>
   ready: boolean
+  /** WebGL2 が使えないなど、Map を作れなかった */
+  failed: boolean
 }
 
 /**
@@ -31,6 +33,7 @@ export function useMapInstance(): MapInstance {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<Map | null>(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
@@ -38,11 +41,19 @@ export function useMapInstance(): MapInstance {
       return
     }
 
-    const map = new maplibregl.Map({
-      container,
-      style: createBaseStyle(),
-      ...MAP_OPTIONS,
-    })
+    let map: Map
+    try {
+      map = new maplibregl.Map({
+        container,
+        style: createBaseStyle(),
+        ...MAP_OPTIONS,
+      })
+    } catch {
+      // WebGL2 が使えない環境では Map を作れない。例外を投げ続けるとアプリ全体が
+      // 描画されなくなるので、地図だけ諦めて案内を出し、凡例・乗換リストは使えるようにする。
+      setFailed(true)
+      return
+    }
     mapRef.current = map
 
     const onLoad = (): void => setReady(true)
@@ -55,5 +66,5 @@ export function useMapInstance(): MapInstance {
     }
   }, [])
 
-  return { containerRef, mapRef, ready }
+  return { containerRef, mapRef, ready, failed }
 }

@@ -45,7 +45,7 @@ export function MapContainer({
   focusTarget,
   onFocusConsumed,
 }: Props) {
-  const { containerRef, mapRef, ready } = useMapInstance()
+  const { containerRef, mapRef, ready, failed } = useMapInstance()
   const popupRef = useRef<Popup | null>(null)
 
   useBusLayers({
@@ -171,11 +171,18 @@ export function MapContainer({
   }, [ready, focusTarget, mapRef, stationsById, lineNameById, onFocusConsumed])
 
   return (
-    <div
-      ref={containerRef}
-      className="map"
-      role="application"
-      aria-label="東京の鉄道路線図と非公式乗換"
-    />
+    <>
+      <div
+        ref={containerRef}
+        className="map"
+        role="application"
+        aria-label="東京の鉄道路線図と非公式乗換"
+      />
+      {failed && (
+        <p className="map-unsupported" role="alert">
+          このブラウザでは地図を表示できません（WebGL2 が必要です）。「乗換リスト」タブはそのまま使えます。
+        </p>
+      )}
+    </>
   )
 }
