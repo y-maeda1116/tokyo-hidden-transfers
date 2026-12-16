@@ -102,6 +102,8 @@ body {
   align-items: center;
   gap: 8px;
   width: 100%;
+  /* 押せる範囲を 24px 以上にする（WCAG 2.5.8） */
+  min-height: 24px;
   padding: 3px 4px;
   border: none;
   border-radius: 4px;
@@ -158,7 +160,7 @@ body {
   margin: 6px 0 0;
   padding-top: 6px;
   border-top: 1px solid #eeeeee;
-  color: #888888;
+  color: #6b6b6b;
   font-size: 11px;
 }
 
