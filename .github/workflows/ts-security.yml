@@ -15,19 +15,7 @@ permissions:
 
 jobs:
   security:
-    name: npm audit & ESLint security
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
-        with:
-          node-version: '24'
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci
-      - name: npm audit (high and above)
-        run: npm audit --audit-level=high
-      - name: ESLint security check
-        run: npx eslint .
+    uses: y-maeda1116/security-base/.github/workflows/reusable-ts-security.yml@87ef71874a86ea813f42d0aefab018ed53c59a70 # v1.0.0
+    with:
+      node-version: "24"
+      eslint-target: "."
