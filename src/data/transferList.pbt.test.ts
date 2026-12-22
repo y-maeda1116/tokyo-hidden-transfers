@@ -1,7 +1,7 @@
 // プロパティベーステスト（fast-check）。
 // 性質は、別途の検証で確かめたもの。境界（徒歩連絡なしの駅どうし、徒歩時間の同値、同名駅どうしの徒歩連絡、
 // 公式 1 路線の徒歩先）は生成器に混ぜている。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { Line, Station, Transfer } from '../domain/types.ts'
 import {
